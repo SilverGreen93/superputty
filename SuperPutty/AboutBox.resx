@@ -302,7 +302,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</value>
   </data>
   <data name="textBox1.Text" xml:space="preserve">
-    <value>SuperXPutty is a tabbed interface for the PuTTY SSH Client. It is can be used for both terminal sessions and file transfers both utilizing the secure SSH protocol.
+    <value>SuperXPuTTY is a tabbed interface for the PuTTY SSH Client. It is can be used for both terminal sessions and file transfers both utilizing the secure SSH protocol.
 Besides PuTTY, other compatible applications can be used to connect to VNC, RDP, WSL etc.</value>
   </data>
 </root>

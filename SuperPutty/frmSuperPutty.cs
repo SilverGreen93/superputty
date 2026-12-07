@@ -2046,7 +2046,7 @@ namespace SuperPutty
                             Log.Info("New SuperXPuTTY version found: " + latest.version);
 
                             if (ShowMessageBox("An updated version of SuperXPuTTY (" + latest.version + ") is available. Would you like to visit the download page to upgrade?",
-                                "SuperXPutty update found",
+                                "SuperXPuTTY update found",
                                 MessageBoxButtons.YesNo,
                                 MsgIcon.Question) == DialogResult.Yes)
                             {
