@@ -1072,7 +1072,7 @@ namespace SuperPutty
         public static CommandLineOptions CommandLine { get; private set; }
         public static ImageList Images { get; private set; }
         public static ImageList ImagesWithStop { get; private set; }
-        public static GlobalWindowEvents WindowEvents { get; private set; }
+        public static GlobalWindowEvents WindowEvents { get; internal set; }
 
         /// <summary>true of KiTTY is being used instead of putty</summary>
         public static bool IsKiTTY

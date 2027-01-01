@@ -1,0 +1,8 @@
+version: 2
+updates:
+  # The putty submodule (PuTTY Plus). It follows the default branch of the repository in
+  # .gitmodules; the ci.yml checks on the pull request tell whether the update can be merged.
+  - package-ecosystem: gitsubmodule
+    directory: /
+    schedule:
+      interval: weekly

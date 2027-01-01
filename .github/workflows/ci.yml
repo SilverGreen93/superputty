@@ -7,6 +7,9 @@ name: CI
 on:
   pull_request:
   workflow_dispatch:
+  # every Monday the test job tries the newest upstream PuTTY, see its merge step
+  schedule:
+    - cron: '23 5 * * 1'
 
 permissions:
   contents: read
@@ -91,8 +94,26 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-        # no submodules here: the managed tests never load putty-embed.dll and the
-        # native build is left to the build job
+        with:
+          submodules: recursive
+
+      # Dependabot only sees the PuTTY Plus fork, so look at PuTTY itself here: a red run means
+      # our patches no longer merge into, or no longer work with, its newest release.
+      - name: Merge the newest upstream PuTTY release
+        if: github.event_name != 'pull_request'
+        shell: bash
+        working-directory: putty
+        run: |
+          git fetch --quiet --unshallow origin
+          git fetch --quiet --tags https://git.tartarus.org/simon/putty.git
+          tag="$(git tag -l | grep -E '^[0-9]+\.[0-9]+$' | sort -V | tail -n 1)"
+          test -n "$tag"
+          if git merge-base --is-ancestor "$tag" HEAD; then
+            echo "PuTTY $tag is already in the submodule"
+          else
+            echo "::warning::PuTTY $tag is out and not in the putty submodule yet"
+            git -c user.name=ci -c user.email=ci@localhost merge --no-edit "$tag"
+          fi
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
@@ -106,16 +127,26 @@ jobs:
           key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', '**/*.wixproj') }}
           restore-keys: ${{ runner.os }}-nuget-
 
-      # BuildPuttyEmbed=false skips the cmake/native putty build. The pscp based
+      # This builds putty-embed.dll too, PuttyEmbedTests runs sessions in it. The pscp based
       # tests (Category NetworkTest) call Assert.Ignore themselves when there is no
       # pscp.exe and ssh server, so they come out as skipped rather than failed here.
       - name: Run unit tests
+        id: unit-tests
         run: >-
           dotnet test SuperPuttyUnitTests/SuperPuttyUnitTests.csproj
           --configuration Release
-          -p:BuildPuttyEmbed=false
           --results-directory TestResults
           --logger "trx;LogFileName=unit-tests.trx"
+
+      # the fork's own test of the dll, without .NET in the way
+      - name: Run the native embedding test
+        if: ${{ !cancelled() && steps.unit-tests.outcome != 'skipped' }}
+        shell: pwsh
+        run: |
+          cmake --build putty/build --config Release --target test_embed
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & putty/build/Release/test_embed.exe (Resolve-Path putty/build/Release/putty-embed.dll)
+          exit $LASTEXITCODE
 
       - name: Upload test results
         if: ${{ !cancelled() }}
