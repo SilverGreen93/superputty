@@ -20,4 +20,11 @@
   <ItemGroup>
     <ProjectReference Include="..\SuperPutty\SuperPutty.csproj" />
   </ItemGroup>
+  <!-- PuttyEmbedTests loads the dll the SuperPutty build has just made from the putty submodule -->
+  <Target Name="CopyPuttyEmbed" AfterTargets="CopyFilesToOutputDirectory" Condition=" '$(BuildPuttyEmbed)' != 'false' ">
+    <ItemGroup>
+      <PuttyEmbedDll Include="$(MSBuildThisFileDirectory)..\putty\build\**\putty-embed.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(PuttyEmbedDll)" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

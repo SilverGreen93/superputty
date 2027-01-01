@@ -196,7 +196,7 @@ DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         {
             // if there is more than one screen and we're maximizing the window on the non-primary screen
             // and the non-primary screen has greater resolution than the primary, do an extra move window
-            if (Screen.AllScreens.Length > 1 && SuperPuTTY.MainForm.WindowState == FormWindowState.Maximized)
+            if (Screen.AllScreens.Length > 1 && SuperPuTTY.MainForm?.WindowState == FormWindowState.Maximized)
             {
                 Screen screen = Screen.FromControl(this);
                 Screen primary = Screen.PrimaryScreen;
